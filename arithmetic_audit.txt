@@ -1,0 +1,8 @@
+Lung CT: reported F1=95.89; binary F1 from P,R=96.85; five-class mean=97.59; four-attack mean=97.47
+Breast Mammogram: reported F1=98.10; binary F1 from P,R=97.33; five-class mean=95.37; four-attack mean=94.55
+Brain MRI: reported F1=97.00; binary F1 from P,R=94.23; five-class mean=90.14; four-attack mean=87.90
+Lung CT: Figure 3 171/200 = 85.50%
+Breast Mammogram: Figure 3 148/200 = 74.00%
+Lung CT N=5: Min/Q1/Median/Max=[18.8, 18.9, 18.3, 18.5]; ordered=False
+Breast Mammogram N=5: Min/Q1/Median/Max=[19.8, 19.9, 19.3, 19.5]; ordered=False
+Workload: 177.98 samples/s; 5.62 ms/sample throughput equivalent; time reduction=58.53%; throughput ratio=2.41

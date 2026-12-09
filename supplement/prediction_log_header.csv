@@ -1,0 +1,1 @@
+run_id,dataset,seed,method,patient_group_id,image_id,partition,checkpoint_sha256,attack_name,attack_norm,attack_budget,diagnostic_true,clean_pred,attacked_pred,post_defense_pred,detector_score,detector_flag,attack_pred,deferred,request_latency_ms,transmitted_bytes

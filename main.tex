@@ -1,0 +1,711 @@
+\RequirePackage[dvipsnames]{xcolor}
+\documentclass{ieeetj}
+\JournalAcronym{OJCS}
+% IEEE OJ-CS revision: use the official ieeetj.cls with main.tex.
+% IEEEtran preview uses preview.tex; no fake official class is supplied.
+\usepackage{amsmath,amssymb,amsfonts,graphicx,array,booktabs,multirow,makecell,textcomp,bm,algorithm,algpseudocode,cite,url}
+\newif\ifshowrevisions
+\showrevisionstrue
+% Set \showrevisionsfalse for a black-text reading copy after verification.
+\newcommand{\rev}[1]{{\ifshowrevisions\color{blue}\fi #1}}
+\setlength{\emergencystretch}{2em}
+% Float placement only: preserve the template's margins, type size and columns.
+\renewcommand{\topfraction}{.9}
+\renewcommand{\dbltopfraction}{.9}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.8}
+\renewcommand{\dblfloatpagefraction}{.8}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+\usepackage[hidelinks]{hyperref}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\ifx\@revised\@empty}{\ifx\@reviseddate\@empty}{}{}
+\patchcmd{\@maketitle}{\fi.\space\ifx\@editor}{\fi\space\ifx\@editor}{}{}
+\newcommand{\OJCSjournalname}{IEEE Open Journal of the Computer Society}
+\renewcommand{\OJlogo}{\textcolor{ojcscol}{\sffamily\bfseries\small\OJCSjournalname}}
+\providecommand{\seclogo}{\OJlogo}
+\def\ps@headings{%
+  \def\@oddhead{\hbox to\textwidth{\hfil\OJlogo}}%
+  \def\@evenhead{\hbox to\textwidth{\rfxfont\leftmark\hfil}}%
+  \def\@oddfoot{\hbox to\textwidth{\hfil\rffont\thepage}}%
+  \def\@evenfoot{\hbox to\textwidth{\rffont\thepage\hfil}}}
+\def\ps@plain{\ps@headings\def\@oddhead{\hbox to\textwidth{\OJlogo\hfil}}\let\@evenhead\@oddhead}
+\makeatother
+
+\begin{document}
+\pagestyle{headings}
+\title{Trustworthy and Reliable Healthcare AI: Transfer Learning-Based Adversarial Detection, Attack Classification, and Robust Recovery in Cyber-Physical Systems}
+\author{\uppercase{Ganesh Gopal Devarajan}\affilmark{1}}
+\author{\uppercase{S. A. Sahaaya Arul Mary}\affilmark{2}}
+\author{\uppercase{Rizwan Patan}\affilmark{3}}
+\author{\uppercase{S. Hemalatha}\affilmark{4}}
+\author{\uppercase{Maheswari Mahalinghum}\affilmark{5}}
+\author{\uppercase{Sardar Irfanullah Amanullah}\affilmark{6}}
+\affil{Department of Computer Science and Engineering, Amity School of Engineering and Technology, Amity University, Sector 125, Noida 201313, Uttar Pradesh, India (e-mail: dganeshgopal@gmail.com)}
+\affil{Department of AI and Data Science Engineering, School of Engineering and Technology, CHRIST University, Kengeri Campus, Bangalore 560074, Karnataka, India (e-mail: samjessi@gmail.com)}
+\affil{Department of Computer Science and Engineering, SRM University-AP, Neerukonda, Mangalagiri Mandal, Guntur District 522240, Andhra Pradesh, India (e-mail: rizwan.p@srmap.edu.in)}
+\affil{School of Computer Science Engineering and Information Systems, Vellore Institute of Technology, Vellore 632014, Tamil Nadu, India (e-mail: shemalatha@vit.ac.in)}
+\affil{School of Computing, Department of Computer Science and Engineering, Sathyabama Institute of Science and Technology, Chennai, Tamil Nadu, India (e-mail: mahisara10@gmail.com)}
+\affil{Department of Computer Science and Engineering, Yanbu Industrial College, Saudi Arabia (e-mail: irfanullahs@rcjy.edu.sa)}
+\corresp{Corresponding author: Rizwan Patan (e-mail: rizwan.p@srmap.edu.in).}
+\markboth{Devarajan et al.: Trustworthy and Reliable Healthcare AI}{Devarajan et al.: Trustworthy and Reliable Healthcare AI}
+\begin{abstract}\rev{Adversarial perturbations can compromise the reliability of medical-image classifiers in healthcare cyber-physical systems. This study presents a transfer learning-based defense combining prediction difference-based transferability deep learning (PD-TDL), deep transfer learning-enabled feature similarity score adversarial attack classification (DTL-FS-AAC), and adversarial learning-enabled robust deep learning (AL-RDL). The architecture separates output-disagreement screening, attack-type attribution, and robust retraining. The reported experiments use lung CT, breast mammography and brain MRI data with FGSM, BIM, JSMA and Carlini--Wagner perturbations. Reported detection accuracies range from 96.54\% to 98.67\%; the four-attack unweighted class means are 97.47\%, 94.55\% and 87.90\%, respectively. Confusion-matrix reanalysis yields 85.50\% and 74.00\% exact-type accuracy for CT and mammography. Recovery plots report 96.0--98.2\% after retraining, under the reported perturbation protocol. The numerical workload comparison and component ablation characterize the proposed architecture, but do not establish real-time clinical operation or adaptive robustness. The framework is a basis for further reproducible evaluation of integrated adversarial defense.}\end{abstract}
+\begin{IEEEkeywords}\rev{Adversarial machine learning, cybersecurity, cyber-physical systems, edge computing, healthcare AI, transfer learning.}\end{IEEEkeywords}
+\maketitle
+
+\section{Introduction}
+\rev{Deep learning supports medical imaging and decision support, but perturbations of input data can cause incorrect diagnoses even when clean-image accuracy is high \cite{10772598,10623813,10323114}. Healthcare cyber-physical systems connect diagnostic models to devices, edge nodes and cloud services, making security, latency and privacy relevant design constraints \cite{9756525,10177996,9861750}. Existing detection, reconstruction and adversarial-training methods address aspects of these risks \cite{9252851,9380546,10413509,machado2021adversarial,10576061}.}
+
+\rev{The computing contribution is the staged composition of three decisions: output-disagreement screening with a separately fine-tuned surrogate (PD-TDL), feature-similarity and confidence fusion for attack attribution (DTL-FS-AAC), and attack-weighted retraining (AL-RDL). The design routes only flagged inputs for deeper processing. We evaluate the components across three imaging modalities and four attack families; the experiments do not establish clinical safety, formal privacy, or adaptive-attack resistance. Section~II reviews related work, Section~III specifies the framework, Section~IV evaluates reported results, and Section~V concludes.}
+
+\section{Related Works}
+\rev{Adversarial examples and their transferability have been documented in deep neural networks \cite{szegedy2013intriguing,8611298,zhou2022adversarial}. Cyber-physical systems motivate defense under timing constraints \cite{9006862,8936543}, while representation learning can affect transferability \cite{9116802}. Adversarial manipulation of explanations and transfer learning in edge applications provide additional context \cite{10237344,10551490}.}
+
+\rev{Medical-image defenses provide particularly relevant comparators. Ma et al.~\cite{ma2021medical} study medical-image attack susceptibility and detection, Li and Zhu~\cite{li2020robustmedical} investigate adversarial detection on chest radiographs, Li et al.~\cite{li2020ssat} combine semi-supervised adversarial training with detection, and Xu et al.~\cite{xu2021diagnostic} investigate multi-perturbation and misclassification-aware adversarial training. These studies establish that detection and robust training are not individually new. The distinguishing hypothesis here is that a separately fine-tuned two-model screen, class-reference scoring, and attack-weighted recovery can be composed into one selectively routed pipeline. A matched head-to-head comparison is needed before claiming superior robustness to these methods. The edge--cloud arrangement is an architectural design, not an experimentally demonstrated federated learning or privacy guarantee.}
+
+\section{Methodology}
+\rev{The architecture (Fig.~\ref{fig:overall_architecture}) separates the online detection path (PD-TDL) from attack attribution (DTL-FS-AAC) and offline model updating (AL-RDL). Detection requires target and surrogate output vectors, not target gradients at inference time. The proposed routing policy forwards flagged inputs or permitted feature representations for further analysis. Its resource and privacy implications depend on the deployed models, communication payload and network; they are not formal security guarantees.}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.80\textwidth,height=.23\textheight,keepaspectratio]{Figure1.png}
+\caption{Overall architecture of the proposed trustworthy and reliable healthcare AI framework.}
+\label{fig:overall_architecture}
+\end{figure*}
+
+\subsection{Problem Statement}
+\rev{Let $h\in\mathcal H$ be a healthcare input with true diagnostic label $y\in\mathcal Y$. A target model $f_\Theta$ predicts the diagnostic class. An adversarial input is defined by}
+\begin{equation}
+ h_i^{\mathrm{adv}}=h_i+\delta_i,\quad \|\delta_i\|_p\leq\epsilon.\label{Eqn1}
+\end{equation}
+\rev{The detector $G(h)\in\{0,1\}$ distinguishes clean and suspicious inputs, and $C(h)$ attributes flagged inputs to attack categories. Let $\mathcal A_{\mathrm{adv}}=\{\mathrm{FGSM,BIM,JSMA,C\&W}\}$ and $\mathcal A_{\mathrm{cls}}=\mathcal A_{\mathrm{adv}}\cup\{\mathrm{Normal}\}$. The diagnostic loss is $\mathcal L$, and $\mathcal R(\Theta)$ denotes regularization. AL-RDL minimizes a weighted combination of clean and adversarial losses, as specified in Eq.~\eqref{Eqn37}.}
+
+\subsection{Threat Model}
+This work considers adversarial threats against AI-enabled healthcare cyber-physical systems, where deep learning models are used for medical image analysis, physiological monitoring, clinical decision support, and diagnostic inference. The adversary aims to manipulate healthcare inputs so that the model produces an incorrect prediction while keeping the perturbation imperceptible. Given a clean healthcare input $h \in \mathcal{H}$ with true label $y \in \mathcal{Y}$, the adversarial sample is generated according to the perturbation model defined in Eq.~\eqref{Eqn1}, where $\delta$ denotes the adversarial perturbation and $\epsilon$ is the perturbation budget. The adversary's objective is to cause misclassification, expressed as
+
+\begin{equation}
+    f_{\Theta}(h^{\mathrm{adv}}) \neq y,
+    \label{Eqn6}
+\end{equation}
+
+while avoiding human inspection or conventional input validation. In healthcare applications, such manipulation can lead to false-positive diagnosis, false-negative diagnosis, incorrect risk estimation, or misleading clinical recommendations.
+
+\rev{The threat model distinguishes black-box (output queries only), gray-box (partial system knowledge) and white-box (architecture, weights and gradients) settings.}
+
+In addition, this study considers an adaptive defense-aware adversary who may know the overall structure of the proposed framework, including the use of surrogate--target prediction deviation in PD-TDL. Such an adversary may attempt to mislead the target model while reducing the prediction deviation to bypass detection. This adaptive objective is formulated as
+
+\begin{equation}
+\begin{aligned}
+\max_{\delta}\;&
+\mathcal{L}(f_{\Theta}(h+\delta),y)
+-
+\gamma D\big(f_{\Theta}(h+\delta), f_s(h+\delta)\big) \\
+&\text{s.t. } \|\delta\|_{p} \leq \epsilon .
+\end{aligned}
+\label{Eqn7}
+\end{equation}
+
+\rev{Here $f_s$ is the transfer surrogate, $D$ is output deviation and $\gamma$ weights detection evasion against misclassification. PD-TDL screens inputs, DTL-FS-AAC attributes attacks and AL-RDL supports robust training. The empirical scope is limited to the four named attacks; adaptive, unseen and physical attacks are outside this evaluation.}
+
+\subsection{Adversarial Evaluation and Deployment Scope}
+\rev{The four evaluated attack families are FGSM (single-step gradient perturbations), BIM (iterative perturbations), JSMA (feature-selective perturbations) and Carlini--Wagner (optimization-based perturbations). The attack-specific budgets and targeting policy are not recorded in the aggregate experimental results. The edge--cloud arrangement is a possible deployment context, not an implemented federated learning protocol. Local data retention and selective transmission may reduce raw-data movement but do not establish confidentiality of features or metadata.}
+
+\subsection{Distinction Between PD-TDL and Existing Disagreement-Based Adversarial Detectors}
+\rev{PD-TDL is a two-model disagreement detector. Its distinction is the independently fine-tuned transfer surrogate and its placement before attack attribution; the underlying disagreement statistic is not itself novel. Two-model controls without transfer learning and single-model confidence detectors are necessary to isolate the effect of transfer learning.}
+
+The proposed Prediction Difference-based Transferability Deep Learning (PD-TDL) module differs from conventional ensemble disagreement methods by using a single surrogate--target model pair. The target model $f_{\Theta}(\cdot)$ is optimized for the healthcare diagnostic task, while the surrogate model $f_s(\cdot)$ is independently fine-tuned from a transfer learning backbone. For an input $h$, the target and surrogate outputs are computed as
+
+\begin{equation}
+    o_t = f_{\Theta}(h), \quad o_s = f_s(h).
+    \label{Eqn22}
+\end{equation}
+
+The prediction-deviation score is then defined as
+
+\begin{equation}
+    pd(h) = \|o_t - o_s\|_1,
+    \label{Eqn23}
+\end{equation}
+
+where $\|\cdot\|_1$ denotes the $\ell_1$ distance between the output confidence vectors. Under benign conditions, both models are expected to produce similar prediction patterns, whereas adversarial perturbations may induce unstable behavior across independently optimized models. Therefore, PD-TDL detects adversarial inputs using
+
+\begin{equation}
+    G(h) =
+    \begin{cases}
+    1, & \text{if } pd(h) > \tau,\\
+    0, & \text{if } pd(h) \leq \tau,
+    \end{cases}
+    \label{Eqn24}
+\end{equation}
+
+where $\tau$ is a validation-calibrated threshold selected to improve detection accuracy while controlling false positives on benign healthcare samples.
+
+\rev{The score is an output-space $\ell_1$ discrepancy rather than a multi-model variance. Both approaches can be implemented using only prediction outputs; computational savings depend on the number and size of models. Table~\ref{tab:pdtl_comparison} summarizes design differences rather than measured superiority.}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison Between Ensemble Disagreement Detectors and PD-TDL}
+\label{tab:pdtl_comparison}
+\renewcommand{\arraystretch}{1.05}
+
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.2388\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3781\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3781\linewidth-2\tabcolsep\relax}}
+\hline
+\textbf{Aspect} & \textbf{Ensemble Detectors} & \textbf{PD-TDL} \\
+\hline
+Models used & Multiple models & Single surrogate--target pair \\
+Training design & Joint or diverse ensemble training & Independent fine-tuning \\
+Detection basis & Ensemble prediction variance & Transferability-driven deviation \\
+Model access & \rev{Depends on implementation} & \rev{Output access at inference} \\
+Overhead & \rev{Depends on ensemble size} & \rev{Two model evaluations} \\
+Edge suitability & \rev{Hardware dependent} & \rev{Edge design; not profiled} \\
+Privacy support & Depends on ensemble design & Output-level comparison only \\
+\hline
+\end{tabular}
+\end{table}
+
+\rev{A separately trained surrogate is a two-member ensemble in the broad sense; performance gains attributable specifically to transfer learning remain to be isolated experimentally.}
+
+\subsection{Routing and Recovery Framework}
+\rev{For $G(h)=0$, the system accepts $\hat y=\arg\max f_\Theta(h)$. For $G(h)=1$, the input or a permitted representation is forwarded to DTL-FS-AAC. Attack attribution informs possible offline updates; robust training uses independently verified diagnostic labels. The three algorithms below describe the pipeline.}
+
+\subsection{PD-TDL Algorithm}
+The Prediction Difference-based Transferability Deep Learning (PD-TDL) algorithm performs lightweight adversarial detection by measuring the prediction deviation between a task-specific target model and an independently fine-tuned transfer-learned surrogate model. Let $f_{\Theta}(\cdot)$ denote the target healthcare AI model and $f_s(\cdot)$ denote the surrogate model. For an input sample $h$, PD-TDL computes the target and surrogate output confidence vectors using the formulation in Eq.~\eqref{Eqn22}, obtains the prediction-deviation score using Eq.~\eqref{Eqn23}, and applies the detection rule defined in Eq.~\eqref{Eqn24}. Here, $\tau$ is a validation-calibrated threshold, $G(h)=1$ denotes a suspicious or adversarial input, and $G(h)=0$ denotes a clean input.
+
+\begin{algorithm}[!htbp]
+\caption{PD-TDL Algorithm for Edge-Level Adversarial Detection}
+\label{alg:pdtl}
+\begin{algorithmic}[1]
+\Require Incoming input $h$, target model $f_{\Theta}(\cdot)$, surrogate model $f_s(\cdot)$, threshold $\tau$
+\Ensure Detection label $G(h)$ and prediction-deviation score $pd(h)$
+\State Compute target output $o_t \leftarrow f_{\Theta}(h)$
+\State Compute surrogate output $o_s \leftarrow f_s(h)$
+\State Compute prediction deviation $pd(h) \leftarrow \|o_t-o_s\|_1$
+\If{$pd(h) > \tau$}
+    \State $G(h) \leftarrow 1$
+    \State Forward $h$ or its secure representation for cloud-level attack classification
+\Else
+    \State $G(h) \leftarrow 0$
+    \State Accept prediction $\hat{y} \leftarrow \arg\max f_{\Theta}(h)$
+\EndIf
+\State \Return $G(h)$ and $pd(h)$
+\end{algorithmic}
+\end{algorithm}
+
+PD-TDL requires only two forward passes and a simple distance computation, without accessing gradients, internal parameters, reconstruction networks, stochastic sampling, or large ensembles. \rev{Suitability for real-time edge deployment requires measurement on representative edge hardware.} The prediction-deviation score also provides an interpretable reliability indicator for subsequent attack classification and alert generation.
+
+\subsection{DTL-FS-AAC Module}
+The Deep Transfer Learning-enabled Feature Similarity Score Adversarial Attack Classification (DTL-FS-AAC) module classifies suspicious healthcare inputs into specific adversarial attack categories after they are detected by PD-TDL. This module operates mainly at the cloud layer, where sufficient computational resources are available for deep feature extraction and attack-type analysis. Let $\phi(\cdot)$ denote the transfer-learned feature extractor. For a suspicious input $h^{\mathrm{adv}}$, the extracted latent representation is defined as
+
+\begin{equation}
+    z^{\mathrm{adv}} = \phi(h^{\mathrm{adv}}).
+    \label{Eqn26}
+\end{equation}
+
+For each reference sample $h_i^a$ belonging to class $a \in \mathcal{A}_{\mathrm{cls}}$, its feature representation is
+
+\begin{equation}
+    z_i^{a} = \phi(h_i^{a}).
+    \label{Eqn27}
+\end{equation}
+
+To estimate the likely attack type, DTL-FS-AAC computes the cosine similarity between the suspicious feature vector and class-specific reference features:
+\begin{equation}
+    \mathrm{Sim}(z^{\mathrm{adv}}, z_i^{a}) =
+    \frac{z^{\mathrm{adv}} \cdot z_i^{a}}
+    {\|z^{\mathrm{adv}}\|_2 \|z_i^{a}\|_2}.
+    \label{Eqn28}
+\end{equation}
+The class-level similarity score is obtained as
+\begin{equation}
+    S_a =
+    \frac{1}{N_a}
+    \sum_{i=1}^{N_a}
+    \mathrm{Sim}(z^{\mathrm{adv}}, z_i^{a}),
+    \label{Eqn29}
+\end{equation}
+where $N_a$ is the number of reference samples in class $a$. In parallel, the extracted feature vector is passed through a SoftMax classifier to estimate the class probability:
+\begin{equation}
+    P(a|h^{\mathrm{adv}}) =
+    \frac{\exp(W_a z^{\mathrm{adv}} + b_a)}
+    {\sum_{j \in \mathcal{A}_{\mathrm{cls}}} \exp(W_j z^{\mathrm{adv}} + b_j)}.
+    \label{Eqn30}
+\end{equation}
+The final decision score combines similarity evidence and classification confidence as
+\begin{equation}
+    Q_a =
+    \eta S_a + (1-\eta)P(a|h^{\mathrm{adv}}),
+    \label{Eqn31}
+\end{equation}
+where $\eta \in [0,1]$ controls their relative contributions. \rev{The cosine term lies in $[-1,1]$ and the probability term in $[0,1]$; $\eta$ is therefore a score weight rather than a calibrated probability mixture. A normalized cosine variant would be a separate experiment, not the implementation reported here.} The predicted class is then obtained as
+\begin{equation}
+    \hat{a} =
+    \arg\max_{a \in \mathcal{A}_{\mathrm{cls}}} Q_a.
+    \label{Eqn32}
+\end{equation}
+
+\begin{algorithm}[!htbp]
+\caption{DTL-FS-AAC Algorithm for Adversarial Attack Classification}
+\label{alg:dtl_fsaac}
+\begin{algorithmic}[1]
+\Require Suspicious input $h^{\mathrm{adv}}$, feature extractor $\phi(\cdot)$, class set $\mathcal{A}_{\mathrm{cls}}$, reference features $\{z_i^a\}$, balancing parameter $\eta$
+\Ensure Predicted class $\hat{a}$
+\State Extract feature representation $z^{\mathrm{adv}} \leftarrow \phi(h^{\mathrm{adv}})$
+\For{each class $a \in \mathcal{A}_{\mathrm{cls}}$}
+    \State Compute similarity score $S_a \leftarrow \frac{1}{N_a}\sum_{i=1}^{N_a}
+    \frac{z^{\mathrm{adv}}\cdot z_i^{a}}{\|z^{\mathrm{adv}}\|_2\|z_i^{a}\|_2}$
+    \State Compute probability $P(a|h^{\mathrm{adv}}) \leftarrow
+    \frac{\exp(W_a z^{\mathrm{adv}}+b_a)}
+    {\sum_{j \in \mathcal{A}_{\mathrm{cls}}}\exp(W_j z^{\mathrm{adv}}+b_j)}$
+    \State Compute final score $Q_a \leftarrow \eta S_a+(1-\eta)P(a|h^{\mathrm{adv}})$
+\EndFor
+\State Predict class $\hat{a} \leftarrow \arg\max_{a \in \mathcal{A}_{\mathrm{cls}}} Q_a$
+\State \Return $\hat{a}$
+\end{algorithmic}
+\end{algorithm}
+
+DTL-FS-AAC extends the proposed defense beyond binary detection by identifying whether the suspicious input corresponds to FGSM, BIM, JSMA, C\&W, or normal behavior. The resulting attack label and decision score provide attack-aware feedback for targeted mitigation and are subsequently used by AL-RDL to improve robustness against different perturbation patterns.
+
+\subsection{AL-RDL Robust Training}
+\rev{Given $N$ clean training examples $\mathcal D_{\mathrm{clean}}=\{(h_i,y_i)\}_{i=1}^N$, generate training-only adversarial variants $h_{i,a}^{\mathrm{adv}}=h_i+\delta_{i,a}$ for $a\in\mathcal A_{\mathrm{adv}}$. Their labeled set is $\mathcal D^{\mathrm{adv}}$ and the combined training set is $\mathcal D_{\mathrm{robust}}=\mathcal D_{\mathrm{clean}}\cup\mathcal D^{\mathrm{adv}}$. The attack-weighted objective is}
+
+\begin{equation}
+\begin{aligned}
+\Theta^{*}
+= \arg\min_{\Theta}\Bigg[
+& \frac{1}{N}\sum_{i=1}^{N}
+\mathcal{L}(f_{\Theta}(h_i),y_i) \\
+& + \frac{\lambda}{N|\mathcal{A}_{\mathrm{adv}}|}
+\sum_{i=1}^{N}\sum_{a \in \mathcal{A}_{\mathrm{adv}}}
+w_a \mathcal{L}(f_{\Theta}(h_{i,a}^{\mathrm{adv}}),y_i) \\
+& + \beta \mathcal{R}(\Theta)
+\Bigg].
+\end{aligned}
+    \label{Eqn37}
+\end{equation}
+where $w_a$ assigns greater importance to the stronger or more frequently observed attack types. \rev{The numerical values of $w_a$, $\lambda$ and $\beta$ are not reported. Robust training uses diagnostic ground truth, not attack-type predictions, and requires a training-only adversarial pool.}
+
+\begin{algorithm}[!htbp]
+\caption{AL-RDL Robust Training Procedure}
+\label{alg:alrdl}
+\begin{algorithmic}[1]
+\Require Clean dataset $\mathcal{D}_{\mathrm{clean}}$, target model $f_{\Theta}(\cdot)$, attack set $\mathcal{A}_{\mathrm{adv}}$, robustness coefficient $\lambda$, regularization coefficient $\beta$
+\Ensure Robust model $f_{\Theta^{*}}(\cdot)$
+\State Initialize model parameters $\Theta$
+\State Train $f_{\Theta}(\cdot)$ on clean samples $(h_i,y_i)\in\mathcal{D}_{\mathrm{clean}}$
+\State Initialize $\mathcal{D}^{\mathrm{adv}}\leftarrow\emptyset$
+\For{each $(h_i,y_i)\in\mathcal{D}_{\mathrm{clean}}$}
+    \For{each attack type $a\in\mathcal{A}_{\mathrm{adv}}$}
+        \State Generate adversarial sample $h_{i,a}^{\mathrm{adv}}\leftarrow h_i+\delta_{i,a}$
+        \State Add $(h_{i,a}^{\mathrm{adv}},y_i)$ to $\mathcal{D}^{\mathrm{adv}}$
+    \EndFor
+\EndFor
+\State Construct $\mathcal{D}_{\mathrm{robust}}\leftarrow\mathcal{D}_{\mathrm{clean}}\cup\mathcal{D}^{\mathrm{adv}}$
+\State Optimize $\Theta^{*}$ using the weighted AL-RDL objective in Eq.~\eqref{Eqn37}
+\State \Return $f_{\Theta^{*}}(\cdot)$
+\end{algorithmic}
+\end{algorithm}
+
+\rev{AL-RDL permits periodic cloud retraining and deployment of validated updates; continuous online retraining is not required.}
+
+\subsection{Trustworthiness and Reliability Analysis}
+\rev{The following metrics separate diagnostic robustness, detection, attribution and communication behavior. They are engineering indicators, not clinically validated risk measures.}
+
+\subsubsection{Robustness Against Adversarial Perturbations}
+Robustness measures the ability of the healthcare AI model to preserve diagnostic performance when inputs are affected by adversarial perturbations. Let $Acc_{\mathrm{clean}}$ denote the model accuracy in clean samples, and $Acc_{\mathrm{adv}}$ denote the model accuracy in adversarial samples. The robustness degradation is defined as
+\begin{equation}
+    \Delta_{\mathrm{robust}} = Acc_{\mathrm{clean}} - Acc_{\mathrm{adv}}.
+    \label{Eqn38}
+\end{equation}
+A smaller value of $\Delta_{\mathrm{robust}}$ indicates that the model experiences less performance degradation under adversarial conditions. After applying AL-RDL, the robust accuracy is computed as
+\begin{equation}
+    RA = \frac{N_{\mathrm{correct}}^{\mathrm{adv}}}{N_{\mathrm{total}}^{\mathrm{adv}}},
+    \label{Eqn39}
+\end{equation}
+where $N_{\mathrm{correct}}^{\mathrm{adv}}$ represents the number of adversarial samples correctly classified and $N_{\mathrm{total}}^{\mathrm{adv}}$ represents the total number of adversarial samples evaluated.
+
+\subsubsection{Detection and Classification Reliability}
+Detection reliability evaluates the ability of PD-TDL to distinguish adversarial inputs from clean inputs. In this evaluation, adversarial samples are considered positive cases and clean samples are considered negative cases. The detection accuracy is computed as
+\begin{equation}
+    Acc_{\mathrm{det}} =
+    \frac{TP + TN}{TP + TN + FP + FN},
+    \label{Eqn40}
+\end{equation}
+where $TP$, $TN$, $FP$, and $FN$ denote true positives, true negatives, false positives, and false negatives, respectively. The false positive rate and false negative rate are defined as
+\begin{equation}
+    FPR = \frac{FP}{FP + TN}, \quad
+    FNR = \frac{FN}{FN + TP}.
+    \label{Eqn41}
+\end{equation}
+\rev{FPR measures unnecessary alerts; FNR measures missed adversarial inputs.}
+
+The DTL-FS-AAC module extends detection reliability by identifying the attack category of suspicious inputs. The attack classification accuracy is defined as
+\begin{equation}
+    Acc_{\mathrm{cls}} =
+    \frac{N_{\mathrm{correct}}^{\mathrm{cls}}}{N_{\mathrm{total}}^{\mathrm{cls}}},
+    \label{Eqn42}
+\end{equation}
+where $N_{\mathrm{correct}}^{\mathrm{cls}}$ denotes the number of correctly classified suspicious samples and $N_{\mathrm{total}}^{\mathrm{cls}}$ denotes the total number of suspicious samples evaluated. The confidence of the predicted attack type is computed as
+\begin{equation}
+    \mathrm{Conf}(h^{\mathrm{adv}}) = \max_{a \in \mathcal{A}_{\mathrm{cls}}} P(a|h^{\mathrm{adv}}),
+    \label{Eqn43}
+\end{equation}
+where $P(a|h^{\mathrm{adv}})$ is the predicted probability of class $a$ for the suspicious input $h^{\mathrm{adv}}$. Low-confidence predictions may indicate uncertain, overlapping, or unseen perturbation patterns and can therefore be routed for further expert review.
+
+\subsubsection{Privacy-Aware and Interpretable Operation}
+The proposed edge--cloud framework supports privacy-aware operation by performing adversarial screening locally at the edge and transmitting only suspicious samples, secure feature representations, or compact metadata to the cloud when deeper attack analysis is required. Let $N$ denote the total number of incoming samples and let $\rho$ denote the fraction of samples flagged as suspicious by PD-TDL. Since only $\rho N$ samples require cloud-level transmission, the communication reduction ratio is expressed as
+\begin{equation}
+    C_{\mathrm{reduction}} = 1 - \rho.
+    \label{Eqn44}
+\end{equation}
+This selective transmission reduces communication overhead, limits unnecessary data movement, and decreases exposure of sensitive healthcare information.
+
+For interpretability, each suspicious input is associated with an adversarial alert containing the detection and classification evidence:
+\begin{equation}
+    \mathrm{Alert}(h^{\mathrm{adv}}) =
+    \{pd(h^{\mathrm{adv}}), \tau, \hat{a}, \mathrm{Conf}(h^{\mathrm{adv}}), m\},
+    \label{Eqn45}
+\end{equation}
+where $pd(h^{\mathrm{adv}})$ is the prediction-deviation score, $\tau$ is the detection threshold, $\hat{a}$ is the predicted attack type, $\mathrm{Conf}(h^{\mathrm{adv}})$ is the attack classification confidence, and $m$ denotes the input modality. This alert structure explains why an input was flagged and supports attack-aware decision-making in healthcare cyber-physical systems.
+
+\subsubsection{Deployment Reliability}
+Deployment reliability evaluates whether the proposed framework can support low-latency operation in edge--cloud healthcare environments. The edge layer performs lightweight PD-TDL screening, while computationally intensive DTL-FS-AAC analysis and robustness feedback are handled at the cloud layer. For benign samples, the inference latency is dominated by edge-level processing:
+\begin{equation}
+    T_{\mathrm{benign}} = T_{\mathrm{edge}}.
+    \label{Eqn46}
+\end{equation}
+For suspicious samples, the total latency includes edge detection, transmission, cloud-level classification, and feedback:
+\begin{equation}
+    T_{\mathrm{suspicious}} =
+    T_{\mathrm{edge}} + T_{\mathrm{trans}} + T_{\mathrm{cloud}} + T_{\mathrm{feedback}}.
+    \label{Eqn47}
+\end{equation}
+\rev{The expressions above are latency models rather than measured end-to-end clinical response times. Let $C_t,C_s,C_\phi$ denote target, surrogate and feature-extraction inference costs; let $c$ denote output dimension, $d$ embedding dimension, $M=\sum_a N_a$ stored references and $A=|\mathcal A_{\rm cls}|$. PD-TDL takes $O(C_t+C_s+c)$ time and stores two model parameter sets; DTL-FS-AAC takes $O(C_\phi+Md+Ad)$ time and $O(Md)$ reference storage (excluding network weights). For $n$ training samples, $b$ attack types, $E$ epochs and per-sample training cost $C_{\rm train}$, AL-RDL has training cost $O(E n(1+b)C_{\rm train})$ plus adversarial generation. These are asymptotic estimates, not measured hardware timings. The communication reduction $1-\rho$ assumes equal payload sizes and negligible overhead; actual byte counts require instrumentation.}
+
+\section{Results and Discussion}
+\rev{The evaluation covers three medical-image collections and four attack families, assessing vulnerability, detection, attribution, recovery and deployment indicators.}
+
+\subsection{Dataset and Experimental Protocol}
+\rev{Three benchmark collections were used: LIDC-IDRI lung CT \cite{armato2011lung}, CBIS-DDSM mammography \cite{sawyer2016curated}, and UCSF-PDGM brain MRI \cite{calabrese2022university}. The dataset summary comprises 1,702 CT images (1,018 patients), 1,696 mammographic images (1,012 patients) and a curated subset of 375 brain MRI samples from the larger UCSF-PDGM collection. Table~\ref{Tab2} gives the reported sample splits. Brain MRI is described as patient-disjoint; the other patient manifests and subset-selection details are unavailable.}
+
+\begin{table}[t]
+\caption{Summary of Medical Imaging Datasets}
+\label{Tab2}
+\centering
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.3383\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.22885\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1791\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.24875\linewidth-2\tabcolsep\relax}}
+\hline
+Dataset & Modality & Samples & Train/Test \\
+\hline
+LIDC-IDRI & Lung CT & 1702 & 1140 / 562 \\
+CBIS-DDSM & Mammogram & 1696 & 1318 / 378 \\
+UCSF-PDGM / TCIA & Brain MRI & 375 & 210 / 165 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Experimental Settings}
+The experiments were conducted on a workstation with an Intel Xeon E5-2690 CPU, 128 GB RAM, and an NVIDIA Tesla V100 GPU using Ubuntu 18.04 LTS. The implementation used Python 3.7.9, TensorFlow 2.4.0, NumPy, SciPy, Scikit-learn, and CleverHans for adversarial attack generation. Evaluation metrics included accuracy, precision, recall, F1-score, attack success rate (ASR), robust accuracy (RA), adversarial failure rate (AFR), reliable defense rate (RDR), robustness recovery gain (RRG), and clinical reliability risk (CRR).
+
+\rev{Images were resized to $224\times224$ and normalized to $[0,1]$. ResNet101 target and surrogate networks were independently fine-tuned using Adam and categorical cross-entropy. PD-TDL used validation-set calibration; DTL-FS-AAC combined cosine similarity with SoftMax confidence; AL-RDL incorporated clean and perturbed training images. The Brain MRI partition was patient-disjoint, with augmentation confined to the training data. Patient identifiers for CT and mammography, validation counts, exact optimizer settings, attack budgets and model-selection parameters are not reported. Consequently, the aggregate results do not establish exact run-level reproducibility for all modalities.}
+
+\rev{A standardized replication protocol is specified to enable matched comparisons: patient-grouped development/test partitions, training-only preprocessing and reference-bank fitting, validation-only selection of $\tau$ and $\eta$, fixed test checkpoints, and per-image diagnostic and attack labels. For an expanded benchmark, use five fixed seeds (11, 23, 37, 53, 71), Adam ($10^{-4}$, batch 16, 30 epochs), a 20\% patient-grouped validation fraction within development data, and the $\ell_\infty$ evaluation grid $\epsilon\in\{1,2,4,8\}/255$. These are proposed replication settings, not recovered settings of the historical runs. The supplementary protocol specifies calibration, attack and baseline settings, uncertainty estimates and the prediction-log schema.}
+
+\subsection{Baseline Adversarial Vulnerability}
+\rev{For undefended models, Table~\ref{tab:baseline_vulnerability} reports clean and adversarial accuracy, $RD=\Delta_{\rm robust}$ (Eq.~\eqref{Eqn38}) and an adversarial-error proxy $ASR=1-Acc_{\rm adv}$. The proxy includes originally incorrect predictions and is not conditional attack success on initially correct examples. All three models show substantial degradation under the four attacks.}
+
+\begin{table*}[!t]
+\centering
+\caption{Baseline Adversarial Vulnerability of Undefended Models}
+\label{tab:baseline_vulnerability}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.2587\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1592\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.12935\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1592\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.14925\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1393\linewidth-2\tabcolsep\relax}}
+\hline
+\textbf{Dataset} & \textbf{Clean Acc. (\%)} & \textbf{Attack} & \textbf{Adv. Acc. (\%)} & \textbf{ASR (\%)} & \textbf{RD (\%)} \\
+\hline
+Lung CT & 97.23 & FGSM & 45.37 & 54.63 & 51.86 \\
+Lung CT & 97.23 & BIM  & 11.23 & 88.77 & 86.00 \\
+Lung CT & 97.23 & JSMA & 4.90  & 95.10 & 92.33 \\
+Lung CT & 97.23 & C\&W & 1.70  & 98.30 & 95.53 \\
+\hline
+Breast Mammogram & 98.23 & FGSM & 55.37 & 44.63 & 42.86 \\
+Breast Mammogram & 98.23 & BIM  & 12.23 & 87.77 & 86.00 \\
+Breast Mammogram & 98.23 & JSMA & 5.70  & 94.30 & 92.53 \\
+Breast Mammogram & 98.23 & C\&W & 2.10  & 97.90 & 96.13 \\
+\hline
+Brain MRI & 98.88 & FGSM & 33.37 & 66.63 & 65.51 \\
+Brain MRI & 98.88 & BIM  & 10.23 & 89.77 & 88.65 \\
+Brain MRI & 98.88 & JSMA & 4.30  & 95.70 & 94.58 \\
+Brain MRI & 98.88 & C\&W & 1.50  & 98.50 & 97.38 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{PD-TDL Detection Reliability}
+\rev{Adversarial inputs are the positive class; detection accuracy and error rates are defined in Eqs.~\eqref{Eqn40} and~\eqref{Eqn41}. Table~\ref{tab:pdtdl_detection} reports detection accuracies of 97.56\%, 98.67\% and 96.54\% on lung CT, mammography and brain MRI. The F1 values are recalculated from displayed precision and recall, subject to confirmation of the averaging convention.}
+
+\begin{table}[!t]
+\centering
+\caption{PD-TDL Detection Reliability Across Medical Imaging Datasets}
+\label{tab:pdtdl_detection}
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.3184\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.16915\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.16915\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.16915\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.16915\linewidth-2\tabcolsep\relax}}
+\hline
+\textbf{Dataset} & \textbf{Acc. (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \rev{\textbf{F1$^*$ (\%)}} \\
+\hline
+Lung CT & 97.56 & 96.36 & 97.34 & \rev{96.85} \\
+Breast Mammogram & 98.67 & 97.89 & 96.78 & \rev{97.33} \\
+Brain MRI & 96.54 & 93.56 & 94.91 & \rev{94.23} \\
+\hline
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:prediction_deviation} illustrates the mean prediction deviation between clean and adversarial inputs for different attack types. The higher deviation observed for BIM and C\&W indicates stronger model inconsistency under more aggressive perturbations.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\linewidth]{Figure2.png}
+    \caption{Mean prediction deviation for clean and adversarial inputs under different attack types.}
+    \label{fig:prediction_deviation}
+\end{figure}
+
+\rev{$^*$F1 values are derived as $2PR/(P+R)$ from the displayed precision and recall, assuming the same binary positive class and aggregation. They are not independently measured F1 scores. The values are conditional on a common binary averaging convention; detection accuracy is reported separately.}
+
+\subsection{DTL-FS-AAC Attack Classification Reliability}
+After adversarial samples are detected by PD-TDL, the DTL-FS-AAC module classifies the suspicious inputs into specific attack categories. This step improves operational reliability because different attack types may require different mitigation strategies, retraining priorities, or expert review procedures. The evaluated attack categories include FGSM, BIM, JSMA, C\&W, and normal inputs. The attack classification accuracy is evaluated using the metric defined in \rev{Eq.~\eqref{Eqn42}}, where $N_{\mathrm{cls}}^{\mathrm{correct}}$ denotes the number of correctly classified suspicious samples and $N_{\mathrm{cls}}^{\mathrm{total}}$ denotes the total number of suspicious samples evaluated.
+
+\rev{Table~\ref{tab:dtlfs_classification} reports class-specific values, not overall attack-classification accuracy. Their unweighted five-class means are 97.59\%, 95.37\% and 90.14\% for Lung CT, Breast Mammogram and Brain MRI, respectively. Restricting the average to the four attack classes gives 97.47\%, 94.55\% and 87.90\%. These arithmetic means are not pooled accuracies. The weakest reported class is Brain MRI FGSM (79.15\%).}
+
+\begin{table}[!t]
+\centering
+\caption{DTL-FS-AAC Attack Classification Reliability Across Datasets}
+\label{tab:dtlfs_classification}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.22885\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.22885\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.30845\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.22885\linewidth-2\tabcolsep\relax}}
+\hline
+\textbf{Attack Type} & \textbf{Lung CT (\%)} & \textbf{Breast Mammogram (\%)} & \textbf{Brain MRI (\%)} \\
+\hline
+Original & 98.08 & 98.67 & 99.12 \\
+FGSM     & 98.35 & 97.61 & 79.15 \\
+BIM      & 94.96 & 89.82 & 85.35 \\
+JSMA     & 97.78 & 96.10 & 94.98 \\
+C\&W     & 98.79 & 94.67 & 92.12 \\
+\hline
+\end{tabular}
+\end{table}
+
+\rev{Figure~\ref{fig:attack_confusion} contains 200 observations per modality (40 per class). Reanalysis gives 171/200 (85.50\%) and 148/200 (74.00\%) correct, respectively. Macro-F1 is 85.43\% and 73.94\%; on the four attack rows alone, exact-type recall is 84.38\% and 70.00\%. Collapsing the attack labels into a binary attack class yields attack sensitivity of 96.25\% and 95.00\%, with 90\% normal specificity in both matrices; this is a DTL-FS-AAC matrix analysis, not PD-TDL detection performance. The figure and Table~\ref{tab:dtlfs_classification} are separate numerical summaries with undocumented cohort correspondence and must not be pooled.}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=.84\linewidth]{Figure3.png}
+    \caption{Confusion matrices of DTL-FS-AAC for adversarial attack classification on Lung CT and Breast Mammogram datasets.}
+    \label{fig:attack_confusion}
+\end{figure*}
+
+\subsection{AL-RDL Robustness Recovery}
+After adversarial detection and attack-type classification, the AL-RDL module is evaluated for robustness recovery. The goal of this module is to reduce the performance degradation caused by adversarial perturbations by incorporating adversarial samples into the robust training process. Let $Acc_{\mathrm{adv}}$ denote the adversarial accuracy of the undefended model and $Acc_{\mathrm{AL\text{-}RDL}}$ denote the accuracy after adversarial robustness enhancement. The robustness recovery gain (RRG) is defined as
+\begin{equation}
+RRG = Acc_{\mathrm{AL\text{-}RDL}} - Acc_{\mathrm{adv}}.\label{eq:rrg}
+\end{equation}
+
+\rev{Higher RRG indicates greater recovery of lost diagnostic accuracy.}
+
+Figure~\ref{fig:robust_accuracy} shows the robust accuracy of AL-RDL under different adversarial perturbation strengths. The results indicate that the undefended model suffers substantial performance degradation as perturbation strength increases, whereas AL-RDL maintains higher robust accuracy across moderate and strong perturbation levels. \rev{The plotted differences are descriptive for the evaluated perturbations.}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\linewidth]{Figure4.png}
+    \caption{Robust accuracy of AL-RDL under increasing adversarial perturbation strengths.}
+    \label{fig:robust_accuracy}
+\end{figure}
+
+\rev{Figure~\ref{fig:recovery_comparison} reports recovery of 96.2--97.1\%, 97.0--98.2\% and 96.0--96.8\% for CT, mammography and MRI. Averaging the four attack-specific accuracies in Table~\ref{tab:baseline_vulnerability} and the rounded values in the figure yields, respectively, 15.80 to 96.65\% (+80.85 percentage points), 18.85 to 97.63\% (+78.78 points), and 12.35 to 96.30\% (+83.95 points). The comparison uses equal attack weights and is a secondary analysis of reported values. Fresh attacks against the retrained checkpoint are not documented; worst-case robust accuracy is therefore not established.}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=.85\linewidth]{Figure5.png}
+    \caption{Comparison of undefended adversarial accuracy and AL-RDL recovered robust accuracy across attack types.}
+    \label{fig:recovery_comparison}
+\end{figure*}
+
+\subsection{Reliability-Centered Evaluation Under Adversarial Faults}
+\rev{Reliability evaluation distinguishes missed attacks, residual diagnostic errors and recovery.}
+
+Let $FN$ denote the number of adversarial samples that are not detected by PD-TDL, $MC_{\mathrm{adv}}$ denote the number of adversarial samples that remain misclassified after defense, and $N_{\mathrm{adv}}$ denote the total number of adversarial samples. The adversarial failure rate (AFR) is defined as
+\begin{equation}
+\ifshowrevisions\color{blue}\fi AFR = \frac{|U\cup M|}{N_{\mathrm{adv}}}.
+\end{equation}
+
+\rev{Here $U$ is the set of undetected adversarial inputs and $M$ the set remaining misclassified after defense. The union prevents double counting; equivalently its size is $FN+MC_{\rm adv}-|U\cap M|$. The reported AFR values cannot be recomputed without overlap counts. The reliable defense rate (RDR) is then computed as}
+\begin{equation}
+RDR = 1 - AFR.
+\end{equation}
+
+A lower AFR indicates fewer adversarial failures, while a higher RDR indicates stronger reliability under adversarial fault conditions. In addition, the robustness recovery gain (RRG) is evaluated using the metric defined in \rev{Eq.~\eqref{eq:rrg}}, where $Acc_{\mathrm{adv}}$ is the adversarial accuracy of the undefended model and $Acc_{\mathrm{AL\text{-}RDL}}$ is the recovered accuracy after applying AL-RDL.
+
+For healthcare deployment, false negatives are more critical than false positives because an undetected adversarial input may directly affect clinical decision-making. Therefore, a clinical reliability risk (CRR) score is defined as
+\begin{equation}
+CRR = w_1FNR + w_2FPR + w_3(1-RA),
+\end{equation}
+where $FNR$ is the false negative rate, $FPR$ is the false positive rate, $RA$ is the robust accuracy, and $w_1$, $w_2$, and $w_3$ are risk weights. In this study, higher importance is assigned to false negatives, and the weights are set as $w_1=0.5$, $w_2=0.2$, and $w_3=0.3$.
+
+\rev{Table~\ref{tab:reliability_faults} preserves the reported FNR, FPR, AFR, RDR and CRR values. RDR is arithmetically the complement of AFR; the joint failure sets needed to validate AFR and the precise robust-accuracy inputs needed to reproduce CRR are unavailable. CRR is a heuristic weighted score, not a clinically calibrated patient-risk estimate. AFR and CRR are reported estimates rather than independently recomputed endpoints.}
+
+\begin{table*}[t]
+\centering
+\caption{Reliability-Centered Evaluation Under Adversarial Faults}
+\label{tab:reliability_faults}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.22885\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1194\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.12935\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.12935\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.12935\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.12935\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.12935\linewidth-2\tabcolsep\relax}}
+\hline
+\textbf{Dataset} & \textbf{Attack} & \textbf{FNR (\%)} & \textbf{FPR (\%)} & \textbf{AFR (\%)} & \textbf{RDR (\%)} & \textbf{CRR} \\
+\hline
+Lung CT & FGSM & 2.12 & 1.84 & 3.86 & 96.14 & 0.0215 \\
+Lung CT & BIM  & 2.48 & 1.92 & 4.31 & 95.69 & 0.0243 \\
+Lung CT & JSMA & 2.76 & 2.05 & 4.92 & 95.08 & 0.0271 \\
+Lung CT & C\&W & 3.04 & 2.18 & 5.37 & 94.63 & 0.0298 \\
+\hline
+Breast Mammogram & FGSM & 1.36 & 1.21 & 2.94 & 97.06 & 0.0158 \\
+Breast Mammogram & BIM  & 1.62 & 1.34 & 3.41 & 96.59 & 0.0181 \\
+Breast Mammogram & JSMA & 1.89 & 1.47 & 3.86 & 96.14 & 0.0205 \\
+Breast Mammogram & C\&W & 2.15 & 1.58 & 4.29 & 95.71 & 0.0228 \\
+\hline
+Brain MRI & FGSM & 4.28 & 2.41 & 7.12 & 92.88 & 0.0412 \\
+Brain MRI & BIM  & 4.91 & 2.68 & 7.86 & 92.14 & 0.0461 \\
+Brain MRI & JSMA & 5.36 & 2.93 & 8.42 & 91.58 & 0.0503 \\
+Brain MRI & C\&W & 5.84 & 3.12 & 9.18 & 90.82 & 0.0551 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Edge-Cloud Deployment Reliability}
+\rev{The proposed edge--cloud design uses two forward passes for screening and forwards flagged inputs for attribution. Workstation experiments and the numerical workload comparison do not establish edge-device deployment or clinical latency guarantees.}
+
+\rev{For $N$ inputs and flagged fraction $\rho$, the model forwards $\rho N$ inputs; Eq.~\eqref{Eqn44} assumes equal payload sizes.}
+
+The latency of the proposed edge--cloud feedback loop follows the suspicious-sample latency formulation defined in \rev{Eq.~\eqref{Eqn47}}, where $T_{\mathrm{edge}}$ represents local PD-TDL detection time, $T_{\mathrm{trans}}$ is the transmission time for flagged samples or secure representations, $T_{\mathrm{cloud}}$ is the cloud-level attack classification time, and $T_{\mathrm{feedback}}$ is the cloud-to-edge feedback time for robustness updates. For benign samples, latency is dominated by $T_{\mathrm{edge}}$, whereas suspicious samples require additional cloud-level analysis.
+
+\rev{Table~\ref{Tab5} preserves the reported timing statistics. The $N=5$ Lung CT and mammography rows violate the required ordering Min $\leq$ Q1 $\leq$ Median $\leq$ Max. These rows are retained as recorded and excluded from interpretation of timing distributions. The reported $N=20$ medians are below 92 ms for DTL-FS-AAC alone; these are not end-to-end times. Table~\ref{tab:latency_components} lists the modeled latency components.}
+
+\begin{table}[!t]
+    \centering
+    \caption{Execution Time Analysis for DTL-FS-AAC on Three Datasets}
+    \label{Tab5}
+
+    \setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.2985\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.08955\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.14925\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.14925\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1592\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.14925\linewidth-2\tabcolsep\relax}}
+        \hline
+        \textbf{Dataset} & \textbf{N} & \textbf{Min(ms)} & \textbf{Q1(ms)} & \shortstack{\textbf{Median}\\\textbf{(ms)}} & \textbf{Max(ms)} \\ \hline
+         & 5 & \rev{18.80} & \rev{18.90} & \rev{18.30} & \rev{18.50} \\
+       Lung CT & 10 & 39.45 & 39.72 & 39.89 & 39.93 \\
+        & 20 & 89.24 & 89.35 & 89.48 & 89.78 \\ \hline
+         & 5 & \rev{19.80} & \rev{19.90} & \rev{19.30} & \rev{19.50} \\
+       Breast Mammogram & 10 & 41.25 & 41.52 & 41.59 & 41.72 \\
+        & 20 & 91.34 & 91.55 & 91.68 & 91.82 \\ \hline
+         & 5 & 17.42 & 17.60 & 17.76 & 17.88 \\
+       Brain MRI & 10 & 37.35 & 37.48 & 37.63 & 37.81 \\
+        & 20 & 88.24 & 88.47 & 88.68 & 88.72 \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Latency Components in the Proposed Edge--Cloud Pipeline}
+\label{tab:latency_components}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.2587\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.7363\linewidth-2\tabcolsep\relax}}
+\hline
+\textbf{Latency Term} & \textbf{Description} \\
+\hline
+$T_{\mathrm{edge}}$ & Local PD-TDL inference and deviation calculation \\
+$T_{\mathrm{trans}}$ & Transfer of flagged sample and metadata to cloud \\
+$T_{\mathrm{cloud}}$ & DTL-FS-AAC attack-type classification time \\
+$T_{\mathrm{feedback}}$ & Cloud-to-edge feedback for AL-RDL update \\
+$T_{\mathrm{buffer}}$ & Additional delay under intermittent connectivity \\
+\hline
+\end{tabular}
+\end{table}
+
+\rev{Table~\ref{tab:numerical_scalability_comparison} is a reported numerical comparison for $N=1000$. Throughput is recomputed as $1000/(T/1000)$, where $T$ is the tabulated time in milliseconds. This supports interpreting $T$ as workload completion time, not average request latency. Dividing by $N$ yields a throughput-equivalent 5.62 ms/sample for the proposed pipeline, not an observed individual response time. Relative to the centralized CNN row, the tabulated time is 58.53\% lower and throughput 2.41 times higher. Compared with the ensemble, autoencoder and adversarial-training rows, workload time is lower by 88.96\%, 81.52\% and 72.93\%, respectively. Communication units, memory instrumentation and scheduling are unspecified; these relative contrasts characterize the numerical workload model, not measured hardware speedups.}
+
+\begin{table*}[!t]
+\centering
+\caption{Numerical Comparison of Scalability Performance at $N=1000$ Concurrent Inputs}
+\label{tab:numerical_scalability_comparison}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.2587\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.16915\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1791\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.2189\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.16915\linewidth-2\tabcolsep\relax}}
+\hline
+\textbf{Defense Method} & 
+\rev{\textbf{Workload time (ms)}} & 
+\textbf{Throughput (samples/s)} & 
+\rev{\textbf{Comm. (unit unspecified)}} & 
+\textbf{Memory Usage (MB)} \\
+\hline
+Proposed PD-TDL + DTL-FS-AAC & 5618.73 & \rev{177.98} & 350.00 & 660.00 \\
+Centralized CNN Detector & 13547.91 & \rev{73.81} & 1000.00 & 1000.00 \\
+Ensemble Disagreement Detector & 50872.99 & 19.66 & 1250.00 & 2530.00 \\
+Autoencoder Reconstruction Defense & 30396.53 & 32.90 & 1100.00 & 1765.00 \\
+Adversarial Training Only & 20759.49 & \rev{48.17} & 900.00 & 1510.00 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Comparative Analysis with Baseline Defense Mechanisms}
+\rev{Recent studies reinforce the need to distinguish adversarial detection from diagnostic robustness. Dong et al.~\cite{dong2024survey} benchmark PGD-AT, TRADES, MART and multi-perturbation training on medical imaging tasks. Nuhu et al.~\cite{nuhu2026validation}, in IEEE OJ-CS, use local instability to select difficult training instances for robustness enhancement. Their AllConvNet CIFAR-10 adversarial error falls from 53.065\% to 12.153\% (AugMix: 24.075\%). Yinusa and Faezipour~\cite{yinusa2025defense} report MRI VGG16 FGSM accuracy increasing from 32\% to 54\% and PGD accuracy from 13\% to 47\%. Our approach adds explicit attack attribution and selective edge--cloud routing to robust retraining. Table~\ref{tab:prior_art} contrasts the reported endpoints; differences in datasets, backbones and perturbation protocols preclude direct performance ranking.}
+\begin{table}[!t]
+\caption{\rev{Recent published robustness studies and evaluation scope}}
+\label{tab:prior_art}\centering\footnotesize
+\begin{tabular}{p{.36\columnwidth}p{.53\columnwidth}}
+\toprule
+\rev{Study} & \rev{Protocol and reported finding}\\\midrule
+\rev{Dong et al.~\cite{dong2024survey}} & \rev{Medical benchmark: PGD-20, $8/255$, AutoAttack; multiple training defenses}\\
+\rev{Yinusa and Faezipour~\cite{yinusa2025defense}} & \rev{MRI/VGG16; defended FGSM 54\%, PGD 47\%}\\
+\rev{Nuhu et al.~\cite{nuhu2026validation}} & \rev{OJ-CS; CIFAR-10/AllConvNet; mean adversarial error 12.153\%}\\
+\rev{Present work} & \rev{CT/mammography/MRI; four-attack mean recovery 96.65/97.63/96.30\%}\\\bottomrule
+\end{tabular}
+\end{table}
+\rev{An independent nonclinical implementation was evaluated on the 1,797-image scikit-learn digits collection~\cite{skdigits}, using a fixed 1,077/360/360 split, 8$\times$8 inputs, a 64--128--64--10 MLP, and three training seeds (11, 23, 37). Adam (0.003), batch size 64, 15 initial epochs and 10 matched continuation epochs were used. The transfer surrogate was pretrained for 10 epochs on rotated training images and fine-tuned for 15 epochs. At $\ell_\infty$ budget 0.15, FGSM, BIM-5 and PGD-10 were evaluated against each frozen model. Mean PGD accuracy was 12.22\% (clean continuation), 51.02\% (PGD-AT), 55.00\% (TRADES), 53.43\% (uniform AL-RDL) and 52.13\% (weighted AL-RDL). These are new matched nonclinical results, not medical diagnostic accuracy. The supplementary implementation includes seed-wise metrics, configurations and checkpoints.}
+
+\subsection{Ablation Study}
+\rev{Figure~\ref{fig6} summarizes the available component-level analysis. At full configuration the RDR is 95.4\%, 96.4\% and 91.9\% for CT, mammography and MRI, consistent with rounding the corresponding four-attack means in Table~\ref{tab:reliability_faults}. Detection and attribution are distinct endpoints; the plot is descriptive rather than a controlled causal ablation.}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=.82\linewidth]{Figure6.png}
+    \caption{Ablation Analysis of the Proposed PD-TDL, DTL-FS-AAC, and AL-RDL Framework.}
+    \label{fig6}
+\end{figure*}
+
+\rev{In the independent digits experiment, PD-TDL achieved mean PGD sensitivity 43.15\% (test clean FPR 6.20\%) versus 31.39\% for non-transfer disagreement; the defense-aware test yielded zero PD-TDL sensitivity. Attribution macro-F1 was 52.69\% for validation-selected fusion, 52.06\% for confidence alone and 27.91\% for similarity alone (clean, FGSM and BIM). The modest fusion benefit and absence of a weighted-training advantage motivate further investigation; these are stage-wise tests, not end-to-end clinical validation.}
+
+\subsection{Discussion and Limitations}
+\rev{The results characterize a staged defense on three modalities and show substantial reported recovery under the four attack families. Limitations include the small MRI subset, incomplete patient partition and configuration records, different attribution summaries, inconsistent timing rows, and the absence of matched contemporary baseline runs or adaptive attack evaluation on the medical cohorts. Selective forwarding is not a formal privacy guarantee, and workload estimates cannot substitute for edge-device profiling. Clinical safety and prospective performance remain outside the scope of the experiments.}
+
+\section{Conclusion}
+\rev{PD-TDL, DTL-FS-AAC and AL-RDL provide an integrated approach to adversarial screening, attribution and robust training. Reported detection accuracy spans 96.54--98.67\%; secondary analysis of the recovery figure gives four-attack means of 96.65\%, 97.63\% and 96.30\% across the three modalities. The results motivate further standardized evaluation of selective routing and attack-aware recovery. They do not establish adaptive robustness, formal privacy, clinical readiness or superiority under matched benchmarks.}
+
+\section*{Declarations}
+\rev{\textbf{Funding and competing interests:} No specific funding or competing interests are declared. \textbf{Ethics:} The study uses existing TCIA datasets without new patient recruitment or clinical intervention. Institutional review or exemption status is not reported. \textbf{Data availability:} LIDC-IDRI, CBIS-DDSM and UCSF-PDGM are available via TCIA~\cite{armato2011lung,sawyer2016curated,calabrese2022university}. The supplementary arithmetic analysis reproduces the numerical summaries from the reported tables and figures; the original model-training implementation and patient-level manifests are not included. The independent digits benchmark, its source, data, checkpoints and per-image outputs accompany the supplementary package. \textbf{Author contributions:} Ganesh Gopal Devarajan: conceptualization, methodology, investigation, software, formal analysis, original draft; S.~A.~Sahaaya Arul Mary: methodology, data curation, investigation, validation, review and editing; Rizwan Patan: conceptualization, methodology, supervision, investigation, validation, formal analysis, review and editing; S.~Hemalatha: methodology, data curation, experimental validation, visualization, review and editing; Maheswari Mahalinghum: software, preprocessing, investigation, formal analysis, visualization, review and editing; Sardar Irfanullah Amanullah: investigation, validation, formal analysis, resources, review and editing. }
+\section*{Acknowledgment}
+The authors acknowledge The Cancer Imaging Archive (TCIA) and the respective dataset contributors.
+
+\bibliographystyle{IEEEtran}
+
+
+\bibliography{sn-bibliography}
+
+\end{document}

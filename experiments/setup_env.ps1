@@ -1,0 +1,5 @@
+$ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
+py -3.13 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu

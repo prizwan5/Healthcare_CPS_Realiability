@@ -1,0 +1,10 @@
+{
+  "scope": "Nonclinical digit demo",
+  "sample_id": 1471,
+  "true_digit": 1,
+  "target_digit": 1,
+  "screen_score": 0.47546643018722534,
+  "flagged": true,
+  "attribution_if_flagged": "clean",
+  "robust_model_digit": 1
+}

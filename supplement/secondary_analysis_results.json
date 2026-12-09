@@ -1,0 +1,94 @@
+{
+  "Lung CT": {
+    "mean_undefended_pct": "15.80",
+    "mean_recovered_pct": "96.65",
+    "mean_recovery_gain_pp": "80.85",
+    "worst_reported_recovered_pct": "96.20",
+    "recovery_by_attack_pp": [
+      "51.73",
+      "85.57",
+      "91.60",
+      "94.50"
+    ],
+    "binary_f1_from_reported_precision_recall_pct": "96.85",
+    "attribution_five_class_mean_pct": "97.59",
+    "attribution_four_attack_mean_pct": "97.47",
+    "mean_rdr_pct": "95.39",
+    "matrix_n": 200,
+    "matrix_accuracy_pct": "85.50",
+    "matrix_macro_f1_pct": "85.43",
+    "matrix_exact_attack_recall_pct": "84.38",
+    "matrix_collapsed_attack_sensitivity_pct": "96.25",
+    "matrix_normal_specificity_pct": "90.00"
+  },
+  "Breast Mammogram": {
+    "mean_undefended_pct": "18.85",
+    "mean_recovered_pct": "97.63",
+    "mean_recovery_gain_pp": "78.78",
+    "worst_reported_recovered_pct": "97.00",
+    "recovery_by_attack_pp": [
+      "42.83",
+      "85.67",
+      "91.70",
+      "94.90"
+    ],
+    "binary_f1_from_reported_precision_recall_pct": "97.33",
+    "attribution_five_class_mean_pct": "95.37",
+    "attribution_four_attack_mean_pct": "94.55",
+    "mean_rdr_pct": "96.38",
+    "matrix_n": 200,
+    "matrix_accuracy_pct": "74.00",
+    "matrix_macro_f1_pct": "73.94",
+    "matrix_exact_attack_recall_pct": "70.00",
+    "matrix_collapsed_attack_sensitivity_pct": "95.00",
+    "matrix_normal_specificity_pct": "90.00"
+  },
+  "Brain MRI": {
+    "mean_undefended_pct": "12.35",
+    "mean_recovered_pct": "96.30",
+    "mean_recovery_gain_pp": "83.95",
+    "worst_reported_recovered_pct": "96.00",
+    "recovery_by_attack_pp": [
+      "63.43",
+      "86.07",
+      "91.80",
+      "94.50"
+    ],
+    "binary_f1_from_reported_precision_recall_pct": "94.23",
+    "attribution_five_class_mean_pct": "90.14",
+    "attribution_four_attack_mean_pct": "87.90",
+    "mean_rdr_pct": "91.86"
+  },
+  "workload_model": {
+    "Proposed": {
+      "duration_ms": "5618.73",
+      "throughput_equivalent_samples_per_s": "177.98",
+      "time_reduction_vs_baseline_pct": "0.00",
+      "proposed_relative_throughput": "1.00"
+    },
+    "Centralized CNN": {
+      "duration_ms": "13547.91",
+      "throughput_equivalent_samples_per_s": "73.81",
+      "time_reduction_vs_baseline_pct": "58.53",
+      "proposed_relative_throughput": "2.41"
+    },
+    "Ensemble": {
+      "duration_ms": "50872.99",
+      "throughput_equivalent_samples_per_s": "19.66",
+      "time_reduction_vs_baseline_pct": "88.96",
+      "proposed_relative_throughput": "9.05"
+    },
+    "Autoencoder": {
+      "duration_ms": "30396.53",
+      "throughput_equivalent_samples_per_s": "32.90",
+      "time_reduction_vs_baseline_pct": "81.52",
+      "proposed_relative_throughput": "5.41"
+    },
+    "Adversarial training": {
+      "duration_ms": "20759.49",
+      "throughput_equivalent_samples_per_s": "48.17",
+      "time_reduction_vs_baseline_pct": "72.93",
+      "proposed_relative_throughput": "3.69"
+    }
+  }
+}
